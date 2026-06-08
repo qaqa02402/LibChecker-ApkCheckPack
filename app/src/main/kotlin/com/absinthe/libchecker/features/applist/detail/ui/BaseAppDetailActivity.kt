@@ -39,6 +39,7 @@ import com.absinthe.libchecker.annotation.NATIVE
 import com.absinthe.libchecker.annotation.PERMISSION
 import com.absinthe.libchecker.annotation.PROVIDER
 import com.absinthe.libchecker.annotation.RECEIVER
+import com.absinthe.libchecker.annotation.SECURITY
 import com.absinthe.libchecker.annotation.SERVICE
 import com.absinthe.libchecker.annotation.SIGNATURES
 import com.absinthe.libchecker.annotation.STATIC
@@ -70,6 +71,7 @@ import com.absinthe.libchecker.features.applist.detail.ui.impl.ComponentsAnalysi
 import com.absinthe.libchecker.features.applist.detail.ui.impl.MetaDataAnalysisFragment
 import com.absinthe.libchecker.features.applist.detail.ui.impl.NativeAnalysisFragment
 import com.absinthe.libchecker.features.applist.detail.ui.impl.PermissionAnalysisFragment
+import com.absinthe.libchecker.features.applist.detail.ui.impl.SecurityAnalysisFragment
 import com.absinthe.libchecker.features.applist.detail.ui.impl.SignaturesAnalysisFragment
 import com.absinthe.libchecker.features.applist.detail.ui.impl.StaticAnalysisFragment
 import com.absinthe.libchecker.features.applist.detail.ui.view.ProcessBarView
@@ -434,6 +436,7 @@ abstract class BaseAppDetailActivity :
         PERMISSION,
         METADATA,
         // DEX,
+        SECURITY,
         SIGNATURES
       )
     } else {
@@ -457,6 +460,7 @@ abstract class BaseAppDetailActivity :
         getText(R.string.ref_category_perm),
         getText(R.string.ref_category_metadata),
         // getText(R.string.ref_category_dex),
+        getText(R.string.apk_check_pack_tab_title),
         getText(R.string.ref_category_signatures)
       )
     } else {
@@ -472,7 +476,9 @@ abstract class BaseAppDetailActivity :
     }
     if (viewModel.isApkPreview) {
       typeList.remove(SIGNATURES)
+      typeList.remove(SECURITY)
       tabTitles.remove(getText(R.string.ref_category_signatures))
+      tabTitles.remove(getText(R.string.apk_check_pack_tab_title))
     }
 
     if (sharedLibraryFiles?.isNotEmpty() == true) {
@@ -513,6 +519,8 @@ abstract class BaseAppDetailActivity :
             // DEX -> DexAnalysisFragment.newInstance(packageName)
 
             SIGNATURES -> SignaturesAnalysisFragment.newInstance(packageName)
+
+            SECURITY -> SecurityAnalysisFragment.newInstance(packageName)
 
             else -> if (!isHarmonyMode) {
               ComponentsAnalysisFragment.newInstance(type)

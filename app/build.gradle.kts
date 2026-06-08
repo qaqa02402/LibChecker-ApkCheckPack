@@ -1,4 +1,16 @@
+import com.android.build.api.artifact.SingleArtifact
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 
 plugins {
   alias(libs.plugins.android.application)
@@ -32,6 +44,12 @@ setupAppModule {
     aidl = true
     buildConfig = true
     viewBinding = true
+  }
+
+  externalNativeBuild {
+    cmake {
+      path = file("src/main/cpp/CMakeLists.txt")
+    }
   }
 
   buildTypes {
@@ -95,12 +113,49 @@ setupAppModule {
 
 androidComponents {
   onVariants { variant ->
-    variant.outputs.forEach { output ->
-      output.outputFileName.set(
+    val capName = variant.name.replaceFirstChar { it.uppercaseChar() }
+    val variantName = variant.name
+    val buildType = variant.buildType
+    val output = variant.outputs.first()
+    val copyApkTask = tasks.register<RenameApkTask>("copy${capName}Apk") {
+      inputDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+      outputDirectory.set(layout.buildDirectory.dir("outputs/renamed_apk/$variantName"))
+      outputFileName.set(
         output.versionName.zip(output.versionCode) { versionName, versionCode ->
-          "LibChecker-$versionName-$versionCode-${variant.buildType}.apk"
+          "LibChecker-$versionName-$versionCode-$buildType.apk"
         }
       )
+    }
+    tasks.matching { it.name == "assemble$capName" }.configureEach {
+      finalizedBy(copyApkTask)
+    }
+  }
+}
+
+abstract class RenameApkTask : DefaultTask() {
+  @get:InputDirectory
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val inputDirectory: DirectoryProperty
+
+  @get:OutputDirectory
+  abstract val outputDirectory: DirectoryProperty
+
+  @get:Input
+  abstract val outputFileName: Property<String>
+
+  @TaskAction
+  fun run() {
+    val apks = inputDirectory.get().asFile.listFiles { file ->
+      file.isFile && file.extension == "apk"
+    }?.sortedBy { it.name } ?: return
+    val outputDir = outputDirectory.get().asFile
+    outputDir.mkdirs()
+
+    val outputName = outputFileName.get()
+    val baseName = outputName.removeSuffix(".apk")
+    apks.forEach { apk ->
+      val targetName = if (apks.size == 1) outputName else "$baseName-${apk.nameWithoutExtension}.apk"
+      Files.copy(apk.toPath(), outputDir.resolve(targetName).toPath(), StandardCopyOption.REPLACE_EXISTING)
     }
   }
 }

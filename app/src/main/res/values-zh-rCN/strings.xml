@@ -304,6 +304,18 @@
   <string name="adv_mark_disabled">标记已禁用的组件</string>
   <string name="adv_show_marked_lib">显示已标记的库</string>
   <string name="adv_show_system_framework_apps">显示系统框架应用</string>
+  <!-- ApkCheckPack -->
+  <string name="apk_check_pack_tab_title">安全</string>
+  <string name="apk_check_pack_empty">未发现安全检测特征</string>
+  <string name="apk_check_pack_category_pack">加固特征</string>
+  <string name="apk_check_pack_category_sdk">原生 SDK</string>
+  <string name="apk_check_pack_category_root">Root 检测</string>
+  <string name="apk_check_pack_category_emulator">模拟器检测</string>
+  <string name="apk_check_pack_category_debug">反调试检测</string>
+  <string name="apk_check_pack_category_proxy">代理检测</string>
+  <string name="apk_check_pack_category_hardcode">硬编码密钥</string>
+  <string name="apk_check_pack_category_cert">证书文件</string>
+  <string name="apk_check_pack_category_embedded_apk">内嵌 APK</string>
   <!--  Snapshot menu  -->
   <string name="snapshot_menu_show_update_time">显示更新时间</string>
   <string name="snapshot_menu_hide_no_component_changes">隐藏无组件变更</string>

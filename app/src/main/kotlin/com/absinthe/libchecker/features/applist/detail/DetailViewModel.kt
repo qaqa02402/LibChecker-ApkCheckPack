@@ -17,6 +17,7 @@ import com.absinthe.libchecker.annotation.LibType
 import com.absinthe.libchecker.annotation.NATIVE
 import com.absinthe.libchecker.annotation.PROVIDER
 import com.absinthe.libchecker.annotation.RECEIVER
+import com.absinthe.libchecker.annotation.SECURITY
 import com.absinthe.libchecker.annotation.SERVICE
 import com.absinthe.libchecker.annotation.STATIC
 import com.absinthe.libchecker.api.ApiManager
@@ -50,6 +51,7 @@ import com.absinthe.libchecker.utils.OsUtils
 import com.absinthe.libchecker.utils.PackageUtils
 import com.absinthe.libchecker.utils.UiUtils
 import com.absinthe.libchecker.utils.apk.ApkPreviewInfo
+import com.absinthe.libchecker.utils.apkcheckpack.ApkCheckPackScanner
 import com.absinthe.libchecker.utils.extensions.ABI_STRING_MAP
 import com.absinthe.libchecker.utils.extensions.getAGPVersion
 import com.absinthe.libchecker.utils.extensions.getFeatures
@@ -103,12 +105,13 @@ class DetailViewModel : ViewModel() {
   val permissionsItems: MutableStateFlow<List<LibStringItemChip>?> = MutableStateFlow(null)
   val dexLibItems: MutableStateFlow<List<LibStringItemChip>?> = MutableStateFlow(null)
   val signaturesLibItems: MutableStateFlow<List<LibStringItemChip>?> = MutableStateFlow(null)
+  val securityLibItems: MutableStateFlow<List<LibStringItemChip>?> = MutableStateFlow(null)
   val componentsMap = SparseArray<MutableStateFlow<List<LibStringItemChip>?>>()
   val abilitiesMap = SparseArray<MutableStateFlow<List<LibStringItemChip>?>>()
   val itemsCountStateFlow: MutableStateFlow<LocatedCount> = MutableStateFlow(LocatedCount(0, 0))
   val processToolIconVisibilityStateFlow: MutableStateFlow<Boolean> = MutableStateFlow(false)
   val processMapStateFlow = MutableStateFlow<Map<String, Int>>(emptyMap())
-  val itemsCountList = MutableList(12) { 0 }
+  val itemsCountList = MutableList(14) { 0 }
   val is64Bit = MutableStateFlow<Boolean?>(null)
 
   var isApk = false
@@ -156,6 +159,7 @@ class DetailViewModel : ViewModel() {
     initPermissionJob?.cancel()
     initDexJob?.cancel()
     initSignaturesJob?.cancel()
+    initSecurityJob?.cancel()
     initComponentsJob?.cancel()
     allNativeLibItems = emptyMap()
     nativeLibTabs.value = null
@@ -165,6 +169,7 @@ class DetailViewModel : ViewModel() {
     permissionsItems.value = null
     dexLibItems.value = null
     signaturesLibItems.value = null
+    securityLibItems.value = null
     componentsMap.forEach { key, value -> value.value = null }
     abilitiesMap.forEach { key, value -> value.value = null }
     itemsCountStateFlow.value = LocatedCount(0, 0)
@@ -289,6 +294,31 @@ class DetailViewModel : ViewModel() {
     }
     initSignaturesJob = viewModelScope.launch {
       signaturesLibItems.emit(getSignatureChipList(context))
+    }
+  }
+
+  private var initSecurityJob: Job? = null
+
+  fun initSecurity(context: Context) {
+    if (initSecurityJob?.isActive == true || securityLibItems.value != null) {
+      return
+    }
+    initSecurityJob = viewModelScope.launch(Dispatchers.IO) {
+      val appInfo = packageInfo.applicationInfo
+      val apkFiles = if (appInfo != null && !isApkPreview) {
+        buildList {
+          appInfo.sourceDir?.let { add(File(it)) }
+          appInfo.splitSourceDirs?.forEach { add(File(it)) }
+        }
+      } else {
+        emptyList()
+      }
+      val items = runCatching {
+        ApkCheckPackScanner(context.applicationContext).scan(apkFiles)
+      }.onFailure {
+        Timber.e(it)
+      }.getOrDefault(emptyList())
+      securityLibItems.emit(items)
     }
   }
 

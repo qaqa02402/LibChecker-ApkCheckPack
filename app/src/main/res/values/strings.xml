@@ -323,6 +323,19 @@
   <string name="adv_show_marked_lib">Show marked libraries</string>
   <string name="adv_show_system_framework_apps">Show framework apps</string>
 
+  <!-- ApkCheckPack -->
+  <string name="apk_check_pack_tab_title">Security</string>
+  <string name="apk_check_pack_empty">No security features found</string>
+  <string name="apk_check_pack_category_pack">Packer</string>
+  <string name="apk_check_pack_category_sdk">Native SDK</string>
+  <string name="apk_check_pack_category_root">Root detection</string>
+  <string name="apk_check_pack_category_emulator">Emulator detection</string>
+  <string name="apk_check_pack_category_debug">Anti-debugging</string>
+  <string name="apk_check_pack_category_proxy">Proxy detection</string>
+  <string name="apk_check_pack_category_hardcode">Hardcoded secret</string>
+  <string name="apk_check_pack_category_cert">Certificate file</string>
+  <string name="apk_check_pack_category_embedded_apk">Embedded APK</string>
+
   <!--  Snapshot menu  -->
   <string name="snapshot_menu_show_update_time">Show update time</string>
   <string name="snapshot_menu_hide_no_component_changes">Hide no component changes</string>
